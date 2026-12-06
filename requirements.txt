@@ -1,0 +1,12 @@
+numpy>=1.26
+pandas>=2.2
+matplotlib>=3.8
+scikit-learn>=1.5
+xgboost>=2.0
+torch>=2.1
+torchvision>=0.16
+pillow>=10.0
+joblib>=1.4
+gymnasium>=1.0
+pygame>=2.5
+jupyter>=1.0

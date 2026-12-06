@@ -1,0 +1,11 @@
+employee_id,name,department,age,salary,city
+1001,Alice Chen,Engineering,28,82000,北京
+1002,Bob Li,Sales,34,68000,北京
+1003,Carol Wang,Human Resources,31,72000,北京
+1004,David Zhang,Engineering,26,79000,北京
+1005,Emma Liu,Marketing,29,75000,上海
+1006,Frank Zhao,Finance,41,91000,北京
+1007,Grace Sun,Sales,37,70500,上海
+1008,Henry Wu,Operations,33,64000,上海
+1009,Ivy Huang,Engineering,30,86000,北京
+1010,Jack Ma,Marketing,27,71000,北京

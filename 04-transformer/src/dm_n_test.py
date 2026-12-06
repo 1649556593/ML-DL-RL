@@ -1,0 +1,20 @@
+import torch
+#1.定义一个随机整数张量
+input=torch.randint(1,10,(3,5))
+print(f'input:\n{input},shape:{input.shape}')
+#2.d定义掩码张量mask
+mask=torch.tensor([
+    [1,2,3,0,0],
+    [2,3,4,0,0],
+    [2,3,4,1,0]
+])
+#3.处理mask把非0值都改成1
+mask[mask!=0]=1
+print(mask)
+#4.用mask_fill()函数处理input进行掩码操作
+#参1要被处理的张量
+#参2mask==0，找到mask中值为0的位置
+#参3把input中对应mask为0的位置的元素都替换成-1e9(一个非常小的书，常用于注意力机制)
+#softmax激活后数值无限趋近于0，为什么不直接取-inf：e的负无穷除以多个e的负无穷的和会触发0/0报错
+result=torch.masked_fill(input,mask==0,-1e9)
+print(result)
