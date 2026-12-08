@@ -8,7 +8,10 @@ import time
 import matplotlib.pyplot as plt
 from torchsummary import summary
 from pathlib import Path
+import numpy as np
+import onnxruntime as ort       
 BASEDIR=Path(__file__).parent.parent
+ONNX_MODEL_PATH=Path(__file__).parent/'CIFAR10_model.onnx'
 DATADIR=BASEDIR/'数据集'
 MODELDIR=BASEDIR/'model'/'CIFAR10.pth'
 BATCH_SIZE=8
@@ -70,7 +73,40 @@ def train_model(train_dataset):
             #print(f'第{total_samples}批预测正确数量{(torch.argmax(y_pred,dim=-1)==y).sum()}')
         print(f'第{epoch+1}轮训练平均损失:{total_loss/total_samples},用时:{time.time()-start:.4f}s')
     torch.save(model.state_dict(),MODELDIR)
+    model.eval()                                    #切换推理模式
+    dummy_input = torch.randn(1, 3, 32, 32)         #虚拟输入
+    torch.onnx.export(  
+        model,                                      #要导出的模型
+        dummy_input,                                #虚拟输入，导出器会通过这个输入跑一遍模型从而记录下所有的计算步骤
+        ONNX_MODEL_PATH,                            #要导出的路径和文件名
+        input_names=['input'],                      #指定模型输入节点名称为input，在后续使用ONNXRuntime进行推理时，用于指定输入数据的键名
+        output_names=['output'],                    #指定模型输出节点名称为output
+        dynamic_axes={
+        'input': {0: 'batch_size'},
+        'output': {0: 'batch_size'}
+        },
+        opset_version=17                            #导出的ONNX算子集版本
+    )
+    print('PyTorch模型和ONNX模型保存成功！')
 
+def onnx_CIFAR10(test_dataset):
+    session=ort.InferenceSession(ONNX_MODEL_PATH)
+    input_name=session.get_inputs()[0].name
+    output_name=session.get_outputs()[0].name
+    print(f'模型输入节点名：{input_name}')
+    print(f'模型输出节点名：{output_name}')
+    print(f'模型输入维度：{session.get_inputs()[0].shape}')
+    test_loader=DataLoader(test_dataset,batch_size=BATCH_SIZE,shuffle=False)
+    correct=0
+    print('开始ONNX模型推理测试/')
+    start=time.time()
+    for x,y in test_loader:
+        outputs=session.run([output_name],{input_name:x.numpy()})
+        y_pred=np.argmax(outputs[0],axis=1)
+        correct+=(y_pred==y).sum()
+    print(f'预测正确的数量:{correct}')
+    print(f'准确率(Accucacy):{correct/len(test_dataset):.4f}')
+    print(f'评估耗时：{(time.time()-start):.4f}s')
 
 #TODO 4.模型测试
 def evaluate_model(test_dataset):
@@ -92,4 +128,5 @@ if __name__=='__main__':
     #model=ImageClassification()
     #summary(model,(3,32,32),batch_size=BATCH_SIZE)
     #train_model(train_dataset)
-    evaluate_model(test_dataset)
+    onnx_CIFAR10(test_dataset)
+    #evaluate_model(test_dataset)
