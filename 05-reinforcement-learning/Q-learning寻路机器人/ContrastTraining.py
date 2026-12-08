@@ -100,7 +100,6 @@ def train_single_run(
                 "train_successes": success_count,
                 "success_rate": round(success_rate, 4),
                 "average_return": round(average_return, 6),
-                # 作业要求：无成功轨迹时不能记为 0，这里在 CSV 中留空
                 "average_length": "" if average_length is None else round(average_length, 4),
             })
 
@@ -118,6 +117,7 @@ def train_single_run(
 
 
 def save_records_to_csv(records, csv_path):
+    #records为每1000次的记录
     """将所有运行的原始评估记录写入 CSV 文件。"""
     fieldnames = [
         "epsilon",
@@ -131,11 +131,13 @@ def save_records_to_csv(records, csv_path):
     ]
     with open(csv_path, mode="w", newline="", encoding="utf-8-sig") as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames)
+        #写入表头
         writer.writeheader()
+        #写入内容
         writer.writerows(records)
 
-
 def save_summary_to_csv(records, summary_csv_path):
+    #汇总所有epsilon和seed训练中每1000次的success_rate, average_return, average_length
     """按 (epsilon, step) 汇总三个种子的均值和标准差，写入汇总 CSV。"""
     grouped = {}
     for row in records:
@@ -192,9 +194,11 @@ def contrast_train(
 ):
     """执行完整对照实验，保存原始评估 CSV、汇总 CSV 以及各次训练的最终 Q 表。"""
     if output_dir is None:
+        #获取文件路径 os.path.dirname去掉文件名获取目录路径os.path.abspath获取绝对路径
         base_dir = os.path.dirname(os.path.abspath(__file__))
+        #os.path.join自动匹配分隔符拼接路径
         output_dir = os.path.join(base_dir, "results")
-
+    
     q_table_dir = os.path.join(output_dir, "q_tables")
     os.makedirs(q_table_dir, exist_ok=True)
 
